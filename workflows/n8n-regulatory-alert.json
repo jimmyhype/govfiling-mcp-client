@@ -1,0 +1,111 @@
+{
+  "name": "GovFiling x402 — Daily Regulatory & SEC Filing Monitor",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 23 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger",
+      "name": "Weekday Market-Close Trigger (23:00 UTC)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://govfiling-x402.hype-support.workers.dev/api/v1/sec/filings",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "ticker", "value": "NVDA" },
+            { "name": "forms", "value": "10-K,10-Q,8-K,4" },
+            { "name": "limit", "value": "5" }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.GOVFILING_API_KEY }}"
+            }
+          ]
+        }
+      },
+      "id": "fetch-sec-filings",
+      "name": "Fetch SEC EDGAR Filings (GovFiling x402)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [500, 220]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://govfiling-x402.hype-support.workers.dev/api/v1/federal-register",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            { "name": "q", "value": "AI" },
+            { "name": "days", "value": "7" },
+            { "name": "limit", "value": "5" }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.GOVFILING_API_KEY }}"
+            }
+          ]
+        }
+      },
+      "id": "fetch-federal-register",
+      "name": "Fetch Federal Register AI Rules",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [500, 400]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst sections = items.map((i) => i.json.markdown || JSON.stringify(i.json));\nreturn [{ json: { title: 'Daily GovFiling Regulatory Brief', markdown: sections.join('\\n\\n---\\n\\n'), generatedAt: new Date().toISOString() } }];"
+      },
+      "id": "merge-markdown",
+      "name": "Format LLM-Ready Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [780, 300]
+    }
+  ],
+  "connections": {
+    "Weekday Market-Close Trigger (23:00 UTC)": {
+      "main": [
+        [
+          { "node": "Fetch SEC EDGAR Filings (GovFiling x402)", "type": "main", "index": 0 },
+          { "node": "Fetch Federal Register AI Rules", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "Fetch SEC EDGAR Filings (GovFiling x402)": {
+      "main": [
+        [{ "node": "Format LLM-Ready Digest", "type": "main", "index": 0 }]
+      ]
+    },
+    "Fetch Federal Register AI Rules": {
+      "main": [
+        [{ "node": "Format LLM-Ready Digest", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

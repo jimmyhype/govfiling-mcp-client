@@ -1,0 +1,34 @@
+{
+  "name": "govfiling-mcp-client",
+  "version": "0.2.0",
+  "description": "Zero-dependency MCP stdio bridge, CLI & n8n workflow for GovFiling x402 (Public-Domain SEC EDGAR, USAspending, Federal Register, openFDA, ClinicalTrials, EU TED & B2B Vendor Diligence).",
+  "type": "module",
+  "license": "MIT",
+  "author": "Hype Support <371716558+jimmyhype@users.noreply.github.com>",
+  "homepage": "https://govfiling-x402.hype-support.workers.dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jimmyhype/govfiling-mcp-client.git"
+  },
+  "bin": {
+    "govfiling-mcp": "./bin/govfiling-mcp.mjs",
+    "govfiling-cli": "./bin/govfiling-cli.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "keywords": [
+    "mcp",
+    "x402",
+    "sec-edgar",
+    "usaspending",
+    "openfda",
+    "federal-register",
+    "eu-ted",
+    "ai-agents",
+    "due-diligence"
+  ]
+}
