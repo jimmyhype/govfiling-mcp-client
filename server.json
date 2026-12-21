@@ -1,12 +1,14 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.jimmyhype/govfiling-mcp-client",
-  "description": "Public-domain SEC EDGAR filings & XBRL facts, USAspending federal contracts, Federal Register rules, openFDA 510(k)/recalls, ClinicalTrials.gov, EU TED tenders & B2B vendor due-diligence via Remote MCP & x402 ($0.03 USDC/call or prepaid USDC key).",
+  "title": "GovFiling x402",
+  "description": "SEC EDGAR, USAspending, Federal Register, openFDA, EU TED & OFAC MCP via Base/Polygon x402.",
+  "version": "0.2.0",
   "repository": {
     "url": "https://github.com/jimmyhype/govfiling-mcp-client",
     "source": "github"
   },
-  "version": "0.2.0",
+  "websiteUrl": "https://govfiling-x402.hype-support.workers.dev",
   "remotes": [
     {
       "type": "streamable-http",
