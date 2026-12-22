@@ -1,5 +1,7 @@
 # GovFiling MCP Client (`v0.2.0`)
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-jimmyhype-govfiling-mcp-client-079357ed/badge.svg)](https://www.tensorblock.co/mcp/servers/github-jimmyhype-govfiling-mcp-client-079357ed)
+
 Zero-dependency **MCP stdio bridge**, **CLI**, **Node.js ESM SDK**, and **n8n regulatory monitoring workflow** for **[GovFiling x402](https://govfiling-x402.hype-support.workers.dev)** by **Hype Support**.
 
 [![Production API](https://img.shields.io/badge/API-Live%20v0.5.0-10b981)](https://govfiling-x402.hype-support.workers.dev)
