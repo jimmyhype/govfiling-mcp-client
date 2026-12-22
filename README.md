@@ -2,7 +2,7 @@
 
 Zero-dependency **MCP stdio bridge**, **CLI**, **Node.js ESM SDK**, and **n8n regulatory monitoring workflow** for **[GovFiling x402](https://govfiling-x402.hype-support.workers.dev)** by **Hype Support**.
 
-[![Production API](https://img.shields.io/badge/API-Live%20v0.2.0-10b981)](https://govfiling-x402.hype-support.workers.dev)
+[![Production API](https://img.shields.io/badge/API-Live%20v0.5.0-10b981)](https://govfiling-x402.hype-support.workers.dev)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
 ## What Is GovFiling x402?
@@ -79,10 +79,14 @@ GOVFILING_API_KEY=gov_live_YOUR_KEY node bin/govfiling-cli.mjs eu-ted software D
 
 ## Dual-Track Zero-KYC Pricing
 
-- **x402 Pay-Per-Call**: `$0.03 USDC/call` on **Base** or **Polygon** (settled via PayAI facilitator).
-- **Prepaid USDC Keys**:
-  - `starter_9`: **$9 USDC** = 300 calls (`POST https://govfiling-x402.hype-support.workers.dev/api/orders`)
+- **x402 v1 Pay-Per-Call (`x402Version: 1`, `scheme: "exact"`)**: `$0.03` native USDC (`30000` atomic units, 6 decimals) per call via PayAI facilitator (`https://facilitator.payai.network`) on:
+  - **Base Mainnet** (`base` / `eip155:8453`): Native USDC `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`
+  - **Polygon Mainnet** (`polygon` / `eip155:137`): Native USDC `0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359`
+  - Recipient (`payTo`): `0xD805A61848AB5c9254e02D5b959dF867279Ac53E`
+- **Optional Prepaid USDC Keys** (`POST https://govfiling-x402.hype-support.workers.dev/api/orders`):
+  - `starter_9`: **$9 USDC** = 300 calls
   - `pro_29`: **$29 USDC** = 1,500 calls (`$0.019/call`)
+  - Accepts Base native USDC (`0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`) and Polygon native USDC (`0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359`) or bridged `USDC.e` (`0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174`).
 
 ## n8n Regulatory Alert Workflow
 
@@ -99,4 +103,4 @@ npm test
 - **U.S. Federal Public Domain (17 U.S.C. § 105)**: SEC EDGAR, USAspending.gov, Federal Register, OFAC SDN, ClinicalTrials.gov.
 - **openFDA**: CC0 1.0 Public Domain (trademarked GMDN codes excluded; NOT medical advice).
 - **EU TED**: © European Union, https://ted.europa.eu (CC BY 4.0).
-- Operated independently by **Hype Support** (`jimmywosupport@proton.me`). Not affiliated with any government agency; informational only — not investment, legal, medical, or KYC/AML compliance advice.
+- Operated independently by **Hype Support** (`jimmywosupport@proton.me`; official X/Twitter profile: None). Not affiliated with any government agency; all regulatory screening and due-diligence outputs are strictly informational and do **not** constitute compliance certification, regulatory clearance, or investment, legal, medical, or formal KYC/AML advice.
