@@ -1,8 +1,9 @@
-# GovFiling MCP Client (`v0.2.0`)
+# GovFiling MCP Client (`v0.3.0`)
 
 Zero-dependency **MCP stdio bridge**, **CLI**, **Node.js ESM SDK**, and **n8n regulatory monitoring workflow** for **[GovFiling x402](https://govfiling-x402.hype-support.workers.dev)** by **Hype Support**.
 
-[![Production API](https://img.shields.io/badge/API-Live%20v0.5.0-10b981)](https://govfiling-x402.hype-support.workers.dev)
+[![Production API](https://img.shields.io/badge/API-Live%20v0.6.0-10b981)](https://govfiling-x402.hype-support.workers.dev)
+[![x402 Protocol](https://img.shields.io/badge/x402-v2%20%2B%20v1%20(Base%20%7C%20Polygon%20%7C%20Solana)-38bdf8)](https://govfiling-x402.hype-support.workers.dev/.well-known/x402)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
 ## What Is GovFiling x402?
@@ -27,6 +28,16 @@ A 100% public-domain regulatory, filings & vendor due-diligence API + Remote Str
 | `search_eu_tenders` | `GET /api/v1/eu-ted/tenders?q=software` | Active EU TED v3 public procurement tenders (CC BY 4.0) |
 | `run_vendor_diligence_brief` | `GET /api/v1/diligence/brief?ticker=MSFT&domain=microsoft.com` | Composite SEC + USAspending + OFAC SDN + DNS/SPF/DMARC/CAA/`security.txt` brief |
 
+## Install via npm / npx
+
+```bash
+# Run CLI directly with npx (no global install needed)
+npx -y --package=govfiling-mcp-client govfiling-cli sample
+
+# Or install as an ESM SDK / CLI in your project
+npm install govfiling-mcp-client
+```
+
 ## Quick Connect: Claude Desktop / Cursor / Windsurf
 
 ### Option A: Native Streamable HTTP Remote MCP (Recommended)
@@ -44,14 +55,14 @@ A 100% public-domain regulatory, filings & vendor due-diligence API + Remote Str
 }
 ```
 
-### Option B: Local Zero-Dependency Stdio Bridge
+### Option B: Local Zero-Dependency Stdio Bridge (`npx`)
 
 ```json
 {
   "mcpServers": {
     "govfiling-x402": {
-      "command": "node",
-      "args": ["/path/to/govfiling-mcp-client/bin/govfiling-mcp.mjs"],
+      "command": "npx",
+      "args": ["-y", "--package=govfiling-mcp-client", "govfiling-mcp"],
       "env": {
         "GOVFILING_API_KEY": "gov_live_YOUR_PREPAID_KEY"
       }
@@ -60,33 +71,82 @@ A 100% public-domain regulatory, filings & vendor due-diligence API + Remote Str
 }
 ```
 
+You can also authenticate the stdio bridge with x402 pay-per-call via `GOVFILING_X402_PAYMENT` (sends x402 v2 `PAYMENT-SIGNATURE` by default, or auto-detects / sets `X-PAYMENT` when `GOVFILING_X402_VERSION=1`).
+
+### Option C: Autonomous x402 v2 Agents (`@x402/mcp`)
+
+GovFiling x402 natively speaks **x402 v2** (`PAYMENT-REQUIRED`, `PAYMENT-SIGNATURE`, `PAYMENT-RESPONSE`) on **Base**, **Polygon**, and **Solana**, so autonomous `@x402/mcp` agents can pay `$0.03 USDC` per tool call automatically:
+
+```js
+import { createx402MCPClient } from "@x402/mcp";
+
+const mcp = await createx402MCPClient({
+  url: "https://govfiling-x402.hype-support.workers.dev/mcp",
+  // Provide your Base (eip155:8453), Polygon (eip155:137), or Solana signer
+  signer,
+});
+
+const brief = await mcp.callTool("run_vendor_diligence_brief", {
+  ticker: "MSFT",
+  domain: "microsoft.com",
+});
+```
+
+## Node.js ESM SDK Usage
+
+```js
+import { GovFilingClient, PaymentRequiredError } from "govfiling-mcp-client";
+
+// Prepaid Bearer key OR x402 v2 PAYMENT-SIGNATURE / v1 X-PAYMENT
+const client = new GovFilingClient({
+  apiKey: process.env.GOVFILING_API_KEY,
+  // Or pay-per-call:
+  // x402Payment: process.env.GOVFILING_X402_PAYMENT,
+  // x402Version: 2, // default: 2 (PAYMENT-SIGNATURE), or 1 (X-PAYMENT)
+});
+
+try {
+  const { data, paymentResponse, creditsRemaining } = await client.getSecFilings("AAPL", {
+    forms: ["10-K", "10-Q", "8-K", "4"],
+  });
+  console.log({ filings: data.filingsCount, creditsRemaining, paymentResponse });
+} catch (err) {
+  if (err instanceof PaymentRequiredError) {
+    // Decoded Base64 PAYMENT-REQUIRED header (v2) + JSON challenge body
+    console.error("Payment required:", err.paymentRequired || err.challenge);
+  }
+}
+```
+
 ## CLI Usage
 
 ```bash
 # Free endpoints (no API key required)
-node bin/govfiling-cli.mjs health
-node bin/govfiling-cli.mjs sample
-node bin/govfiling-cli.mjs mcp-tools
+npx -y --package=govfiling-mcp-client govfiling-cli health
+npx -y --package=govfiling-mcp-client govfiling-cli sample
+npx -y --package=govfiling-mcp-client govfiling-cli mcp-tools
 
-# Paid intelligence endpoints ($0.03 USDC via x402 OR prepaid Bearer key)
-GOVFILING_API_KEY=gov_live_YOUR_KEY node bin/govfiling-cli.mjs sec AAPL 10-K,10-Q,8-K,4
-GOVFILING_API_KEY=gov_live_YOUR_KEY node bin/govfiling-cli.mjs diligence MSFT microsoft.com
-GOVFILING_API_KEY=gov_live_YOUR_KEY node bin/govfiling-cli.mjs awards cloud 30
-GOVFILING_API_KEY=gov_live_YOUR_KEY node bin/govfiling-cli.mjs fedreg AI 14
-GOVFILING_API_KEY=gov_live_YOUR_KEY node bin/govfiling-cli.mjs fda ventilator
-GOVFILING_API_KEY=gov_live_YOUR_KEY node bin/govfiling-cli.mjs eu-ted software DEU
+# Paid intelligence endpoints ($0.03 USDC via x402 v2/v1 OR prepaid Bearer key)
+GOVFILING_API_KEY=gov_live_YOUR_KEY govfiling-cli sec AAPL 10-K,10-Q,8-K,4
+GOVFILING_API_KEY=gov_live_YOUR_KEY govfiling-cli diligence MSFT microsoft.com
+GOVFILING_API_KEY=gov_live_YOUR_KEY govfiling-cli awards cloud 30
+GOVFILING_API_KEY=gov_live_YOUR_KEY govfiling-cli fedreg AI 14
+GOVFILING_API_KEY=gov_live_YOUR_KEY govfiling-cli fda ventilator
+GOVFILING_API_KEY=gov_live_YOUR_KEY govfiling-cli eu-ted software DEU
 ```
 
 ## Dual-Track Zero-KYC Pricing
 
-- **x402 v1 Pay-Per-Call (`x402Version: 1`, `scheme: "exact"`)**: `$0.03` native USDC (`30000` atomic units, 6 decimals) per call via PayAI facilitator (`https://facilitator.payai.network`) on:
-  - **Base Mainnet** (`base` / `eip155:8453`): Native USDC `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`
-  - **Polygon Mainnet** (`polygon` / `eip155:137`): Native USDC `0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359`
-  - Recipient (`payTo`): `0xD805A61848AB5c9254e02D5b959dF867279Ac53E`
-- **Optional Prepaid USDC Keys** (`POST https://govfiling-x402.hype-support.workers.dev/api/orders`):
+- **x402 v2 + v1 Pay-Per-Call (`scheme: "exact"`)**: `$0.03` native USDC (`30000` atomic units, 6 decimals) per call via PayAI facilitator (`https://facilitator.payai.network`):
+  - **x402 v2 Headers**: `PAYMENT-REQUIRED` (HTTP 402 Base64 challenge), `PAYMENT-SIGNATURE` (request payment header), `PAYMENT-RESPONSE` (HTTP 200 Base64 settlement receipt)
+  - **x402 v1 Header**: `X-PAYMENT` (backward-compatible)
+  - **Base Mainnet** (`eip155:8453` / `base`): Native USDC `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` -> `0xD805A61848AB5c9254e02D5b959dF867279Ac53E`
+  - **Polygon Mainnet** (`eip155:137` / `polygon`): Native USDC `0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359` -> `0xD805A61848AB5c9254e02D5b959dF867279Ac53E`
+  - **Solana Mainnet** (`solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp`): SPL USDC `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` -> `B1WD1azQAf5UjRFdebEcXJZNJ7tP38C3Cs7dyFRQCD4x`
+- **Optional Prepaid USDC Keys with 1-Click Zero-Approval Checkout** (`POST https://govfiling-x402.hype-support.workers.dev/api/orders`):
   - `starter_9`: **$9 USDC** = 300 calls
   - `pro_29`: **$29 USDC** = 1,500 calls (`$0.019/call`)
-  - Accepts Base native USDC (`0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`) and Polygon native USDC (`0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359`) or bridged `USDC.e` (`0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174`).
+  - Supports **Base USDC**, **Polygon USDC / USDC.e**, and **Solana SPL USDC** via 1-Click MetaMask/Rabby (`ERC-20 transfer()` only — zero `approve()` / Permit2) and Phantom (SPL `TransferChecked`).
 
 ## n8n Regulatory Alert Workflow
 

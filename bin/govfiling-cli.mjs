@@ -1,22 +1,22 @@
 #!/usr/bin/env node
 /**
- * Zero-dependency CLI for GovFiling x402 (v0.2.0)
+ * Zero-dependency CLI for GovFiling x402 (v0.3.0)
  *
  * Examples:
- *   node bin/govfiling-cli.mjs health
+ *   npx govfiling-cli health
  *   node bin/govfiling-cli.mjs sample
  *   node bin/govfiling-cli.mjs mcp-tools
  *   GOVFILING_API_KEY=gov_live_... node bin/govfiling-cli.mjs sec AAPL
- *   GOVFILING_API_KEY=gov_live_... node bin/govfiling-cli.mjs diligence MSFT microsoft.com
+ *   GOVFILING_X402_PAYMENT=<base64> node bin/govfiling-cli.mjs diligence MSFT microsoft.com
  */
 
-import { GovFilingClient, PaymentRequiredError } from "../src/client.mjs";
+import { CLIENT_VERSION, GovFilingClient, PaymentRequiredError } from "../src/client.mjs";
 
 const client = new GovFilingClient();
 const [cmd, arg1, arg2] = process.argv.slice(2);
 
 function printHelp() {
-  console.log(`GovFiling x402 CLI v0.2.0 (${client.baseUrl})
+  console.log(`GovFiling x402 CLI v${CLIENT_VERSION} (${client.baseUrl})
 
 Usage:
   govfiling-cli health
@@ -31,7 +31,8 @@ Usage:
 
 Auth env vars (for paid endpoints):
   GOVFILING_API_KEY=gov_live_...    (Prepaid USDC key from /api/orders)
-  GOVFILING_X402_PAYMENT=<base64>   (x402 $0.03 USDC payment header)
+  GOVFILING_X402_PAYMENT=<base64>   (x402 $0.03 USDC payment: v2 PAYMENT-SIGNATURE default, v1 X-PAYMENT)
+  GOVFILING_X402_VERSION=2|1        (Optional explicit x402 header version override)
 `);
 }
 
@@ -79,8 +80,8 @@ async function main() {
     console.log(JSON.stringify(out, null, 2));
   } catch (err) {
     if (err instanceof PaymentRequiredError) {
-      console.error("HTTP 402 Payment Required ($0.03 USDC via x402 or prepaid Bearer key):");
-      console.error(JSON.stringify(err.challenge, null, 2));
+      console.error("HTTP 402 Payment Required ($0.03 USDC via x402 v2/v1 or prepaid Bearer key):");
+      console.error(JSON.stringify(err.paymentRequired || err.challenge, null, 2));
       process.exit(2);
     }
     console.error("Error:", err instanceof Error ? err.message : String(err));

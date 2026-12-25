@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.jimmyhype/govfiling-mcp-client",
   "title": "GovFiling x402",
-  "description": "SEC EDGAR, USAspending, Federal Register, openFDA, EU TED & OFAC MCP via Base/Polygon x402.",
-  "version": "0.2.0",
+  "description": "SEC EDGAR, USAspending, Federal Register, openFDA, EU TED & OFAC MCP via Base/Polygon/Solana x402.",
+  "version": "0.3.0",
   "repository": {
     "url": "https://github.com/jimmyhype/govfiling-mcp-client",
     "source": "github"
