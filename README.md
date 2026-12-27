@@ -1,10 +1,14 @@
 # GovFiling MCP Client (`v0.3.0`)
 
 [![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-jimmyhype-govfiling-mcp-client-079357ed/badge.svg)](https://www.tensorblock.co/mcp/servers/github-jimmyhype-govfiling-mcp-client-079357ed)
+[![x402scan Indexed](https://img.shields.io/badge/x402scan-7%2F7%20Routes%20Indexed-10b981)](https://www.x402scan.com/server/94c5c9e7-0507-4d66-b814-dcc76a010751)
+[![Apify Store PPE](https://img.shields.io/badge/Apify%20Store-Pay--Per--Event-f59e0b)](https://apify.com/fetching_xerus_i4d/govfiling-regulatory-intel)
+[![Listed on awesome-x402](https://img.shields.io/badge/x402blockchains-Listed-38bdf8)](https://x402blockchains.com/ai-agents-apps/?project=govfiling-x402)
 
 Zero-dependency **MCP stdio bridge**, **CLI**, **Node.js ESM SDK**, and **n8n regulatory monitoring workflow** for **[GovFiling x402](https://govfiling-x402.hype-support.workers.dev)** by **Hype Support**.
 
-[![Production API](https://img.shields.io/badge/API-Live%20v0.6.0-10b981)](https://govfiling-x402.hype-support.workers.dev)
+[![Production API](https://img.shields.io/badge/API-Live%20v0.11.0-10b981)](https://govfiling-x402.hype-support.workers.dev)
+[![npm version](https://img.shields.io/npm/v/govfiling-mcp-client.svg)](https://www.npmjs.com/package/govfiling-mcp-client)
 [![x402 Protocol](https://img.shields.io/badge/x402-v2%20%2B%20v1%20(Base%20%7C%20Polygon%20%7C%20Solana)-38bdf8)](https://govfiling-x402.hype-support.workers.dev/.well-known/x402)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
@@ -19,6 +23,14 @@ A 100% public-domain regulatory, filings & vendor due-diligence API + Remote Str
 - **OpenAPI 3.1**: `https://govfiling-x402.hype-support.workers.dev/openapi.json`
 - **LLMs Index**: `https://govfiling-x402.hype-support.workers.dev/llms.txt`
 
+### Verified Listings & Marketplaces
+
+- **x402scan (7/7 REST endpoints indexed)**: https://www.x402scan.com/server/94c5c9e7-0507-4d66-b814-dcc76a010751
+- **X402blockchains / `awesome-x402`**: https://x402blockchains.com/ai-agents-apps/?project=govfiling-x402 ([PR #104](https://github.com/X402blockchains/awesome-x402/pull/104))
+- **Apify Store Actor (Public Pay-Per-Event — no wallet or API key required)**: https://apify.com/fetching_xerus_i4d/govfiling-regulatory-intel
+- **Official MCP Registry**: `io.github.jimmyhype/govfiling-mcp-client` (`v0.3.0`, active)
+- **npm Package**: https://www.npmjs.com/package/govfiling-mcp-client
+
 ### Tools Exposed via Remote MCP (`POST /mcp`)
 
 | MCP Tool | REST Endpoint | Data Source |
@@ -28,6 +40,7 @@ A 100% public-domain regulatory, filings & vendor due-diligence API + Remote Str
 | `search_federal_register` | `GET /api/v1/federal-register?q=AI&days=14` | Daily U.S. Federal Register rules, proposed rules & executive notices |
 | `search_fda_compliance` | `GET /api/v1/fda/regulatory?q=ventilator` | openFDA 510(k) clearances & recalls (CC0, GMDN excluded) + ClinicalTrials.gov |
 | `search_eu_tenders` | `GET /api/v1/eu-ted/tenders?q=software` | Active EU TED v3 public procurement tenders (CC BY 4.0) |
+| `screen_ofac_sdn` | `GET /api/v1/ofac/screen?name=Microsoft+Corporation` | Informational U.S. Treasury OFAC SDN entity screening (D1 `<15ms`) |
 | `run_vendor_diligence_brief` | `GET /api/v1/diligence/brief?ticker=MSFT&domain=microsoft.com` | Composite SEC + USAspending + OFAC SDN + DNS/SPF/DMARC/CAA/`security.txt` brief |
 
 ## Install via npm / npx
@@ -94,6 +107,14 @@ const brief = await mcp.callTool("run_vendor_diligence_brief", {
 });
 ```
 
+### Option D: Zero-Setup on Apify Store (No Wallet or API Key Needed)
+
+Prefer managed marketplace billing with Apify credits or credit card? Run the public Pay-Per-Event Actor directly:
+
+- **[govfiling-regulatory-intel on Apify Store](https://apify.com/fetching_xerus_i4d/govfiling-regulatory-intel)**
+- `regulatory-query`: `$0.05` (Bronze `$0.045`, Silver `$0.04`, Gold `$0.035`)
+- `diligence-brief`: `$0.10` (Bronze `$0.09`, Silver `$0.08`, Gold `$0.07`)
+
 ## Node.js ESM SDK Usage
 
 ```js
@@ -137,7 +158,7 @@ GOVFILING_API_KEY=gov_live_YOUR_KEY govfiling-cli fda ventilator
 GOVFILING_API_KEY=gov_live_YOUR_KEY govfiling-cli eu-ted software DEU
 ```
 
-## Dual-Track Zero-KYC Pricing
+## Dual-Rail Pricing (Card / Apple Pay, USDC & Apify Store PPE)
 
 - **x402 v2 + v1 Pay-Per-Call (`scheme: "exact"`)**: `$0.03` native USDC (`30000` atomic units, 6 decimals) per call via PayAI facilitator (`https://facilitator.payai.network`):
   - **x402 v2 Headers**: `PAYMENT-REQUIRED` (HTTP 402 Base64 challenge), `PAYMENT-SIGNATURE` (request payment header), `PAYMENT-RESPONSE` (HTTP 200 Base64 settlement receipt)
@@ -145,10 +166,12 @@ GOVFILING_API_KEY=gov_live_YOUR_KEY govfiling-cli eu-ted software DEU
   - **Base Mainnet** (`eip155:8453` / `base`): Native USDC `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` -> `0xD805A61848AB5c9254e02D5b959dF867279Ac53E`
   - **Polygon Mainnet** (`eip155:137` / `polygon`): Native USDC `0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359` -> `0xD805A61848AB5c9254e02D5b959dF867279Ac53E`
   - **Solana Mainnet** (`solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp`): SPL USDC `EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v` -> `B1WD1azQAf5UjRFdebEcXJZNJ7tP38C3Cs7dyFRQCD4x`
-- **Optional Prepaid USDC Keys with 1-Click Zero-Approval Checkout** (`POST https://govfiling-x402.hype-support.workers.dev/api/orders`):
-  - `starter_9`: **$9 USDC** = 300 calls
-  - `pro_29`: **$29 USDC** = 1,500 calls (`$0.019/call`)
-  - Supports **Base USDC**, **Polygon USDC / USDC.e**, and **Solana SPL USDC** via 1-Click MetaMask/Rabby (`ERC-20 transfer()` only — zero `approve()` / Permit2) and Phantom (SPL `TransferChecked`).
+- **Prepaid API Keys (`gov_live_...`, Card / Apple Pay OR Zero-KYC USDC)**:
+  - `starter_9`: **$9 USD / USDC** = 300 calls
+  - `pro_29`: **$29 USD / USDC** = 1,500 calls (`$0.019/call`)
+  - **Card / Apple Pay (Creem.io)**: `POST https://govfiling-x402.hype-support.workers.dev/api/creem/checkout` -> redirect checkout -> `GET /api/creem/verify`
+  - **1-Click Zero-Approval USDC**: `POST https://govfiling-x402.hype-support.workers.dev/api/orders` — supports **Base USDC**, **Polygon USDC / USDC.e**, and **Solana SPL USDC** via MetaMask/Rabby (`ERC-20 transfer()` only — zero `approve()` / Permit2) and Phantom (SPL `TransferChecked`).
+- **Apify Store Pay-Per-Event**: [apify.com/fetching_xerus_i4d/govfiling-regulatory-intel](https://apify.com/fetching_xerus_i4d/govfiling-regulatory-intel) (`$0.05` query / `$0.10` diligence brief; tier discounts down to `$0.035` / `$0.07`).
 
 ## n8n Regulatory Alert Workflow
 
